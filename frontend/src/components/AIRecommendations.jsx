@@ -51,7 +51,7 @@ const AIRecommendations = ({ user, onLogout, darkMode, toggleDarkMode }) => {
     return (
       <div className="loading-screen">
         <div className="spinner"></div>
-        <p>Analyzing your financial data with AI...</p>
+        <p>Analyzing your travel budget with AI...</p>
       </div>
     );
   }
@@ -61,8 +61,8 @@ const AIRecommendations = ({ user, onLogout, darkMode, toggleDarkMode }) => {
       <div className="page-container">
         <header className="dashboard-header">
           <div className="header-left">
-            <h1>AI Financial Advisor</h1>
-            <p className="auth-subtitle">Smart insights powered by artificial intelligence</p>
+            <h1>Travel Budget Advisor</h1>
+            <p className="auth-subtitle">Smart travel planning powered by AI</p>
           </div>
           <div className="header-actions">
             <div className="user-info">
@@ -82,26 +82,26 @@ const AIRecommendations = ({ user, onLogout, darkMode, toggleDarkMode }) => {
 
         <nav className="dashboard-nav">
           <Link to="/dashboard" className="nav-link">
-            📊 Dashboard
+            📊 Trip Overview
           </Link>
           <Link to="/budget" className="nav-link">
-            💰 Budget
+            ✈️ Trip Budget
           </Link>
           <Link to="/transactions" className="nav-link">
-            💳 Transactions
+            🏨 Expenses
           </Link>
           <Link to="/ai-recommendations" className="nav-link active">
-            🤖 AI Advisor
+            🎯 Travel Tips
           </Link>
         </nav>
 
         <div className="page-header">
           <div>
-            <h1 className="page-title">AI Recommendations</h1>
-            <p className="auth-subtitle mb-0">Personalized financial insights</p>
+            <h1 className="page-title">Travel Tips & Advice</h1>
+            <p className="auth-subtitle mb-0">AI-powered travel budgeting insights</p>
           </div>
-          <button 
-            onClick={refreshRecommendations} 
+          <button
+            onClick={refreshRecommendations}
             className="btn btn-primary"
             disabled={refreshing}
           >
@@ -115,7 +115,7 @@ const AIRecommendations = ({ user, onLogout, darkMode, toggleDarkMode }) => {
               {/* Risk Level Card */}
               <div className="feature-card" style={{ borderLeft: `4px solid ${getRiskLevelColor(recommendations.riskLevel)}` }}>
                 <div className="card-header">
-                  <h3>Financial Health Assessment</h3>
+                  <h3>Travel Budget Health Assessment</h3>
                   <div 
                     className="risk-badge"
                     style={{ 
@@ -137,8 +137,8 @@ const AIRecommendations = ({ user, onLogout, darkMode, toggleDarkMode }) => {
                 {recommendations.financialHealth && (
                   <div className="health-metrics">
                     <div className="metric">
-                      <span className="label">Savings Rate</span>
-                      <span 
+                      <span className="label">Budget Adherence</span>
+                      <span
                         className="value"
                         style={{ color: getHealthScoreColor(recommendations.financialHealth.savingsRate) }}
                       >
@@ -146,8 +146,8 @@ const AIRecommendations = ({ user, onLogout, darkMode, toggleDarkMode }) => {
                       </span>
                     </div>
                     <div className="metric">
-                      <span className="label">Emergency Fund</span>
-                      <span 
+                      <span className="label">Trip Savings</span>
+                      <span
                         className="value"
                         style={{ color: getHealthScoreColor(recommendations.financialHealth.emergencyFundScore) }}
                       >
@@ -155,7 +155,7 @@ const AIRecommendations = ({ user, onLogout, darkMode, toggleDarkMode }) => {
                       </span>
                     </div>
                     <div className="metric">
-                      <span className="label">Monthly Net</span>
+                      <span className="label">Trip Balance</span>
                       <span className={`value ${recommendations.financialHealth.netIncome >= 0 ? 'income' : 'expense'}`}>
                         ${recommendations.financialHealth.netIncome.toFixed(2)}
                       </span>
@@ -166,7 +166,7 @@ const AIRecommendations = ({ user, onLogout, darkMode, toggleDarkMode }) => {
 
               {/* Savings Tips */}
               <div className="feature-card">
-                <h3>💡 Smart Savings Tips</h3>
+                <h3>💡 Smart Travel Savings Tips</h3>
                 <div className="tips-list">
                   {recommendations.savingsTips.map((tip, index) => (
                     <div key={index} className="tip-item">
@@ -177,10 +177,33 @@ const AIRecommendations = ({ user, onLogout, darkMode, toggleDarkMode }) => {
                 </div>
               </div>
 
+              {/* Travel-Specific Tips */}
+              <div className="feature-card">
+                <h3>✈️ Travel Planning Tips</h3>
+                <div className="tips-list">
+                  <div className="tip-item">
+                    <span className="tip-number">1</span>
+                    <span className="tip-text">Book flights during mid-week for better rates</span>
+                  </div>
+                  <div className="tip-item">
+                    <span className="tip-number">2</span>
+                    <span className="tip-text">Use travel rewards cards for booking expenses</span>
+                  </div>
+                  <div className="tip-item">
+                    <span className="tip-number">3</span>
+                    <span className="tip-text">Set price alerts for flights and hotels</span>
+                  </div>
+                  <div className="tip-item">
+                    <span className="tip-number">4</span>
+                    <span className="tip-text">Consider all-inclusive packages for predictable costs</span>
+                  </div>
+                </div>
+              </div>
+
               {/* Budget Adjustments */}
               {recommendations.budgetAdjustments && recommendations.budgetAdjustments.length > 0 && (
                 <div className="feature-card">
-                  <h3>📊 Suggested Budget Adjustments</h3>
+                  <h3>📊 Suggested Travel Budget Adjustments</h3>
                   <div className="adjustments-list">
                     {recommendations.budgetAdjustments.map((adjustment, index) => (
                       <div key={index} className="adjustment-item">
@@ -207,28 +230,28 @@ const AIRecommendations = ({ user, onLogout, darkMode, toggleDarkMode }) => {
 
               {/* General Financial Advice */}
               <div className="feature-card">
-                <h3>🎯 Long-term Financial Strategy</h3>
+                <h3>🎯 Long-term Travel Strategy</h3>
                 <div className="strategy-list">
                   <div className="strategy-item">
-                    <strong>Emergency Fund:</strong> Maintain 3-6 months of expenses in a savings account
+                    <strong>Emergency Fund:</strong> Keep 10-15% of trip budget for unexpected expenses
                   </div>
                   <div className="strategy-item">
-                    <strong>Debt Management:</strong> Focus on high-interest debt first
+                    <strong>Booking Strategy:</strong> Book flights and accommodation 2-3 months in advance for best rates
                   </div>
                   <div className="strategy-item">
-                    <strong>Investment:</strong> Consider low-cost index funds for long-term growth
+                    <strong>Flexible Planning:</strong> Allocate budget across categories with 10% flexibility
                   </div>
                   <div className="strategy-item">
-                    <strong>Retirement:</strong> Contribute to retirement accounts regularly
+                    <strong>Travel Rewards:</strong> Use credit cards with travel rewards for future trips
                   </div>
                 </div>
               </div>
             </>
           ) : (
             <div className="empty-state">
-              <div className="empty-icon">🤖</div>
-              <h3>AI Analysis Unavailable</h3>
-              <p>We're having trouble generating recommendations right now. Please try again later.</p>
+              <div className="empty-icon">🎯</div>
+              <h3>Travel Tips Unavailable</h3>
+              <p>We're having trouble generating travel recommendations right now. Please try again later.</p>
               <button onClick={getRecommendations} className="btn btn-primary">
                 Try Again
               </button>

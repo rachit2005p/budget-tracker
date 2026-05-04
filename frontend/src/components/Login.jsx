@@ -23,7 +23,7 @@ const Login = ({ onLogin, darkMode }) => {
     setError('');
 
     try {
-      const response = await axios.post('http://localhost:5000/api/auth/login', {
+      const response = await axios.post('/api/auth/login', {
         email,
         password
       });
@@ -42,8 +42,8 @@ const Login = ({ onLogin, darkMode }) => {
     <div className="auth-container">
       <div className="auth-card slide-up">
         <div className="auth-header">
-          <div className="auth-logo">AI Budget Planner</div>
-          <p className="auth-subtitle">Sign in to manage your finances smartly</p>
+          <div className="auth-logo">🌍 Travel Budget Tracker</div>
+          <p className="auth-subtitle">Plan and track your travel expenses wisely</p>
         </div>
         
         {error && (

@@ -15,7 +15,8 @@ const Transactions = ({ user, onLogout, darkMode, toggleDarkMode }) => {
     date: new Date().toISOString().split('T')[0]
   });
   const [categories] = useState([
-    'Food', 'Transport', 'Entertainment', 'Shopping', 'Bills', 'Healthcare', 'Income', 'Other'
+    'Flights & Transportation', 'Accommodation', 'Food & Dining', 'Activities & Entertainment',
+    'Shopping & Souvenirs', 'Emergency Fund', 'Travel Insurance', 'Local Transport'
   ]);
 
   useEffect(() => {
@@ -121,8 +122,8 @@ const Transactions = ({ user, onLogout, darkMode, toggleDarkMode }) => {
       <div className="page-container">
         <header className="dashboard-header">
           <div className="header-left">
-            <h1>Transaction History</h1>
-            <p className="auth-subtitle">Track your income and expenses</p>
+            <h1>Trip Expenses</h1>
+            <p className="auth-subtitle">Track your travel spending and expenses</p>
           </div>
           <div className="header-actions">
             <div className="user-info">
@@ -142,35 +143,38 @@ const Transactions = ({ user, onLogout, darkMode, toggleDarkMode }) => {
 
         <nav className="dashboard-nav">
           <Link to="/dashboard" className="nav-link">
-            📊 Dashboard
+            📊 Trip Overview
           </Link>
           <Link to="/budget" className="nav-link">
-            💰 Budget
+            ✈️ Trip Budget
           </Link>
           <Link to="/transactions" className="nav-link active">
-            💳 Transactions
+            🏨 Expenses
           </Link>
           <Link to="/ai-recommendations" className="nav-link">
-            🤖 AI Advisor
+            🎯 Travel Tips
           </Link>
+          <button onClick={() => window.history.back()} className="nav-link back-btn">
+            ← Back
+          </button>
         </nav>
 
         <div className="page-header">
           <div>
-            <h1 className="page-title">Your Transactions</h1>
-            <p className="auth-subtitle mb-0">Manage your financial activities</p>
+            <h1 className="page-title">Travel Expenses</h1>
+            <p className="auth-subtitle mb-0">Track your trip spending and receipts</p>
           </div>
-          <button 
-            onClick={() => setShowForm(!showForm)} 
+          <button
+            onClick={() => setShowForm(!showForm)}
             className="btn btn-primary"
           >
-            {showForm ? '✕ Cancel' : '+ Add Transaction'}
+            {showForm ? '✕ Cancel' : '+ Add Travel Expense'}
           </button>
         </div>
 
         {showForm && (
           <div className="form-section slide-up">
-            <h3>Add New Transaction</h3>
+            <h3>Add Travel Expense</h3>
             <form onSubmit={handleSubmit} className="transaction-form">
               <div className="form-row">
                 <div className="form-group">
@@ -256,15 +260,15 @@ const Transactions = ({ user, onLogout, darkMode, toggleDarkMode }) => {
         <div className="budget-summary">
           {transactions.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-icon">💳</div>
-              <h3>No transactions yet</h3>
-              <p>Start by adding your first transaction to track your financial activities.</p>
-              <button 
-                onClick={() => setShowForm(true)} 
-                className="btn btn-primary"
-              >
-                Add Your First Transaction
-              </button>
+              <div className="empty-icon">🏨</div>
+            <h3>No travel expenses recorded yet</h3>
+            <p>Start tracking your trip expenses to stay within your travel budget.</p>
+            <button
+              onClick={() => setShowForm(true)}
+              className="btn btn-primary"
+            >
+              Add Your First Travel Expense
+            </button>
             </div>
           ) : (
             <div className="cards-grid">

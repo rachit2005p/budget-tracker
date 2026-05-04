@@ -10,6 +10,10 @@ import Transactions from './components/Transactions';
 import AIRecommendations from './components/AIRecommendations';
 import './App.css';
 
+if (import.meta.env.VITE_API_URL) {
+  axios.defaults.baseURL = import.meta.env.VITE_API_URL;
+}
+
 function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);

@@ -1,12 +1,12 @@
 /* frontend/src/App.css */
 :root {
   /* Light Theme */
-  --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-  --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-  --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-  --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-  
+  --primary-gradient: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%);
+  --secondary-gradient: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+  --success-gradient: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+  --warning-gradient: linear-gradient(135deg, #d97706 0%, #ea580c 100%);
+  --danger-gradient: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+
   --bg-primary: #ffffff;
   --bg-secondary: #f8fafc;
   --bg-card: #ffffff;
@@ -20,23 +20,23 @@
 }
 
 .dark-mode {
-  /* Dark Theme */
-  --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-  --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-  --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-  --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-  
-  --bg-primary: #0f172a;
-  --bg-secondary: #1e293b;
-  --bg-card: #1e293b;
-  --bg-hover: #334155;
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --border-color: #334155;
-  --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
-  --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  /* Travel Dark Theme */
+  --primary-gradient: linear-gradient(135deg, #1e40af 0%, #3730a3 100%);
+  --secondary-gradient: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+  --success-gradient: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+  --warning-gradient: linear-gradient(135deg, #d97706 0%, #ea580c 100%);
+  --danger-gradient: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+
+  --bg-primary: #0c0a09;
+  --bg-secondary: #1c1917;
+  --bg-card: #1c1917;
+  --bg-hover: #292524;
+  --text-primary: #f5f5f4;
+  --text-secondary: #d6d3d1;
+  --text-muted: #a8a29e;
+  --border-color: #292524;
+  --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
 }
 
 * {

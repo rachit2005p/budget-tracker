@@ -28,18 +28,16 @@ router.get('/', async (req, res) => {
   }
 });
 
-// @desc    Create new budget
+// @desc    Create new trip budget
 // @route   POST /api/budget
 // @access  Private
 router.post('/', async (req, res) => {
   try {
-    const { category, amount, month } = req.body;
-    
+    const { totalBudget } = req.body;
+
     const budget = new Budget({
       user: req.user.id,
-      category,
-      amount,
-      month: month || new Date().toISOString().slice(0, 7)
+      totalBudget
     });
 
     const createdBudget = await budget.save();
@@ -52,23 +50,26 @@ router.post('/', async (req, res) => {
     if (error.code === 11000) {
       return res.status(400).json({
         success: false,
-        message: 'Budget already exists for this category and month'
+        message: 'Trip with this name already exists'
       });
     }
     res.status(500).json({
       success: false,
-      message: 'Error creating budget'
+      message: 'Error creating trip budget'
     });
   }
 });
 
-// @desc    Get financial summary
+// @desc    Get trip budget summary
 // @route   GET /api/budget/summary
 // @access  Private
 router.get('/summary', async (req, res) => {
   try {
     const transactions = await Transaction.find({ user: req.user.id });
-    const budgets = await Budget.find({ user: req.user.id });
+    const activeBudget = await Budget.findOne({
+      user: req.user.id,
+      isActive: true
+    });
 
     const totalIncome = transactions
       .filter(t => t.type === 'income')
@@ -78,22 +79,16 @@ router.get('/summary', async (req, res) => {
       .filter(t => t.type === 'expense')
       .reduce((sum, t) => sum + t.amount, 0);
 
-    // Calculate budget summary
-    const budgetSummary = await Promise.all(
-      budgets.map(async (budget) => {
-        const categoryExpenses = transactions
-          .filter(t => t.category === budget.category && t.type === 'expense')
-          .reduce((sum, t) => sum + t.amount, 0);
-
-        return {
-          category: budget.category,
-          budgeted: budget.amount,
-          spent: categoryExpenses,
-          remaining: budget.amount - categoryExpenses,
-          budgetId: budget._id
-        };
-      })
-    );
+    let tripSummary = null;
+    if (activeBudget) {
+      tripSummary = {
+        totalBudget: activeBudget.totalBudget,
+        spent: totalExpenses,
+        remaining: activeBudget.totalBudget - totalExpenses,
+        budgetId: activeBudget._id,
+        isActive: activeBudget.isActive
+      };
+    }
 
     res.json({
       success: true,
@@ -101,7 +96,7 @@ router.get('/summary', async (req, res) => {
         totalIncome,
         totalExpenses,
         netIncome: totalIncome - totalExpenses,
-        budgetSummary
+        tripSummary
       }
     });
   } catch (error) {
@@ -109,6 +104,83 @@ router.get('/summary', async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Error generating summary'
+    });
+  }
+});
+
+// @desc    Delete trip budget
+// @route   DELETE /api/budget/:id
+// @access  Private
+router.delete('/:id', async (req, res) => {
+  try {
+    const budget = await Budget.findById(req.params.id);
+
+    if (!budget) {
+      return res.status(404).json({
+        success: false,
+        message: 'Trip budget not found'
+      });
+    }
+
+    // Check if budget belongs to user
+    if (budget.user.toString() !== req.user.id) {
+      return res.status(401).json({
+        success: false,
+        message: 'Not authorized to delete this budget'
+      });
+    }
+
+    await Budget.findByIdAndDelete(req.params.id);
+    res.json({
+      success: true,
+      message: 'Trip budget deleted successfully'
+    });
+  } catch (error) {
+    console.error('Delete budget error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error deleting trip budget'
+    });
+  }
+});
+
+// @desc    Update trip budget
+// @route   PUT /api/budget/:id
+// @access  Private
+router.put('/:id', async (req, res) => {
+  try {
+    const budget = await Budget.findById(req.params.id);
+
+    if (!budget) {
+      return res.status(404).json({
+        success: false,
+        message: 'Trip budget not found'
+      });
+    }
+
+    // Check if budget belongs to user
+    if (budget.user.toString() !== req.user.id) {
+      return res.status(401).json({
+        success: false,
+        message: 'Not authorized to update this budget'
+      });
+    }
+
+    const updatedBudget = await Budget.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    );
+
+    res.json({
+      success: true,
+      data: updatedBudget
+    });
+  } catch (error) {
+    console.error('Update budget error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error updating trip budget'
     });
   }
 });

@@ -46,13 +46,16 @@ const Dashboard = ({ user, onLogout, darkMode, toggleDarkMode }) => {
   };
 
   const expenseData = {
-    labels: summary?.budgetSummary.map(item => item.category) || [],
+    labels: ['Spent', 'Remaining'],
     datasets: [
       {
-        label: 'Amount Spent',
-        data: summary?.budgetSummary.map(item => item.spent) || [],
+        label: 'Budget Overview',
+        data: summary?.tripSummary ? [
+          summary.tripSummary.spent,
+          Math.max(0, summary.tripSummary.totalBudget - summary.tripSummary.spent)
+        ] : [0, 0],
         backgroundColor: [
-          '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF'
+          '#FF6384', '#4BC0C0'
         ],
         borderWidth: 2,
         borderColor: darkMode ? '#1e293b' : '#ffffff',
@@ -128,17 +131,20 @@ const Dashboard = ({ user, onLogout, darkMode, toggleDarkMode }) => {
 
         <nav className="dashboard-nav">
           <Link to="/dashboard" className="nav-link active">
-            📊 Dashboard
+            📊 Overview
           </Link>
           <Link to="/budget" className="nav-link">
             💰 Budget
           </Link>
           <Link to="/transactions" className="nav-link">
-            💳 Transactions
+            🏨 Expenses
           </Link>
           <Link to="/ai-recommendations" className="nav-link">
-            🤖 AI Advisor
+            🎯 Tips
           </Link>
+          <button onClick={() => window.history.back()} className="nav-link back-btn">
+            ← Back
+          </button>
         </nav>
 
         <div className="summary-cards">
@@ -176,16 +182,16 @@ const Dashboard = ({ user, onLogout, darkMode, toggleDarkMode }) => {
         <div className="charts-section">
           <div className="chart-container">
             <div className="chart-header">
-              <h3>Expense Distribution</h3>
+              <h3>Budget Breakdown</h3>
             </div>
             <div style={{ height: '300px' }}>
               <Doughnut data={expenseData} options={chartOptions} />
             </div>
           </div>
-          
+
           <div className="chart-container">
             <div className="chart-header">
-              <h3>Monthly Overview</h3>
+              <h3>Financial Overview</h3>
             </div>
             <div style={{ height: '300px' }}>
               <Bar data={monthlyData} options={chartOptions} />
@@ -197,52 +203,65 @@ const Dashboard = ({ user, onLogout, darkMode, toggleDarkMode }) => {
           <div className="section-header">
             <h2>Budget Summary</h2>
             <Link to="/budget" className="btn btn-secondary">
-              Manage Budgets
+              Manage Budget
             </Link>
           </div>
 
-          {summary?.budgetSummary?.length > 0 ? (
-            <div className="budget-grid">
-              {summary.budgetSummary.map((item, index) => (
-                <div key={index} className="budget-item slide-up">
-                  <div className="budget-category">
-                    <div className="category-icon">
-                      {item.category.charAt(0)}
-                    </div>
-                    {item.category}
-                  </div>
-                  <div className="budget-amount">
-                    ${item.budgeted.toFixed(2)}
-                  </div>
-                  <div className="budget-progress">
-                    <div className="progress-bar">
-                      <div 
-                        className="progress-fill"
-                        style={{
-                          width: `${Math.min((item.spent / item.budgeted) * 100, 100)}%`,
-                          background: item.spent > item.budgeted ? 
-                            'var(--danger-gradient)' : 
-                            'var(--success-gradient)'
-                        }}
-                      ></div>
-                    </div>
-                    <div className="progress-text">
-                      ${item.spent.toFixed(2)} / ${item.budgeted.toFixed(2)}
-                    </div>
-                  </div>
-                  <div className={`budget-amount ${item.remaining < 0 ? 'expense' : 'income'}`}>
-                    ${item.remaining.toFixed(2)}
+          {summary?.tripSummary ? (
+            <div className="budget-overview">
+              <div className="feature-card slide-up">
+                <div className="budget-header">
+                  <h3>Your Budget</h3>
+                  <div className={`status-badge ${summary.tripSummary.isActive ? 'active' : 'inactive'}`}>
+                    {summary.tripSummary.isActive ? 'Active' : 'Inactive'}
                   </div>
                 </div>
-              ))}
+
+                <div className="budget-details">
+                  <div className="budget-metric">
+                    <span className="label">Total Budget:</span>
+                    <span className="value">${summary.tripSummary.totalBudget.toFixed(2)}</span>
+                  </div>
+
+                  <div className="budget-metric">
+                    <span className="label">Spent:</span>
+                    <span className="value">${summary.tripSummary.spent.toFixed(2)}</span>
+                  </div>
+
+                  <div className="budget-metric">
+                    <span className="label">Remaining:</span>
+                    <span className={`value ${summary.tripSummary.totalBudget - summary.tripSummary.spent >= 0 ? 'income' : 'expense'}`}>
+                      ${(summary.tripSummary.totalBudget - summary.tripSummary.spent).toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="progress-bar">
+                  <div
+                    className="progress-fill"
+                    style={{
+                      width: `${Math.min((summary.tripSummary.spent / summary.tripSummary.totalBudget) * 100, 100)}%`,
+                      background: summary.tripSummary.spent > summary.tripSummary.totalBudget ?
+                        'var(--danger-gradient)' :
+                        summary.tripSummary.spent > summary.tripSummary.totalBudget * 0.8 ?
+                        'var(--warning-gradient)' :
+                        'var(--success-gradient)'
+                    }}
+                  ></div>
+                </div>
+
+                <div className="progress-text">
+                  {Math.round((summary.tripSummary.spent / summary.tripSummary.totalBudget) * 100)}% of budget used
+                </div>
+              </div>
             </div>
           ) : (
             <div className="empty-state">
               <div className="empty-icon">💰</div>
-              <h3>No budgets set yet</h3>
-              <p>Create your first budget to start tracking your finances effectively.</p>
+              <h3>No budget set yet</h3>
+              <p>Set your total budget to start tracking your expenses.</p>
               <Link to="/budget" className="btn btn-primary">
-                Create Your First Budget
+                Set Budget
               </Link>
             </div>
           )}

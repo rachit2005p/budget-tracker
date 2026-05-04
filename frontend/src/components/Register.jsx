@@ -31,7 +31,7 @@ const Register = ({ onLogin, darkMode }) => {
     }
 
     try {
-      const response = await axios.post('http://localhost:4000/api/auth/register', {
+      const response = await axios.post('/api/auth/register', {
         name,
         email,
         password
@@ -51,8 +51,8 @@ const Register = ({ onLogin, darkMode }) => {
     <div className="auth-container">
       <div className="auth-card slide-up">
         <div className="auth-header">
-          <div className="auth-logo">AI Budget Planner</div>
-          <p className="auth-subtitle">Create your account to get started</p>
+          <div className="auth-logo">🌍 Travel Budget Tracker</div>
+          <p className="auth-subtitle">Start planning your perfect trip</p>
         </div>
         
         {error && (

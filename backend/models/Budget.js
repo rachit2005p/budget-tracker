@@ -7,30 +7,25 @@ const budgetSchema = new mongoose.Schema({
     ref: 'User',
     required: true
   },
-  category: {
-    type: String,
-    required: [true, 'Please add a category'],
-    trim: true
-  },
-  amount: {
+
+  totalBudget: {
     type: Number,
-    required: [true, 'Please add an amount'],
+    required: [true, 'Please add total budget amount'],
     min: 0
   },
   spent: {
     type: Number,
     default: 0
   },
-  month: {
-    type: String,
-    required: true,
-    default: () => new Date().toISOString().slice(0, 7) // YYYY-MM format
+  isActive: {
+    type: Boolean,
+    default: true
   }
 }, {
   timestamps: true
 });
 
-// Prevent duplicate budgets for same user, category and month
-budgetSchema.index({ user: 1, category: 1, month: 1 }, { unique: true });
+// Prevent duplicate trip names for same user
+budgetSchema.index({ user: 1, tripName: 1 }, { unique: true });
 
 export default mongoose.model('Budget', budgetSchema);

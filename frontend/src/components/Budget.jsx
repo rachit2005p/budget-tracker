@@ -4,30 +4,28 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 
 const Budget = ({ user, onLogout, darkMode, toggleDarkMode }) => {
-  const [budgets, setBudgets] = useState([]);
+  const [tripBudget, setTripBudget] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
-    category: '',
-    amount: '',
-    month: new Date().toISOString().slice(0, 7)
+    tripName: '',
+    totalBudget: ''
   });
-  const [categories] = useState([
-    'Food', 'Transport', 'Entertainment', 'Shopping', 'Bills', 'Healthcare', 'Savings', 'Other'
-  ]);
 
   useEffect(() => {
-    fetchBudgets();
+    fetchTripBudget();
   }, []);
 
-  const fetchBudgets = async () => {
+  const fetchTripBudget = async () => {
     try {
       const response = await axios.get('/api/budget');
       if (response.data.success) {
-        setBudgets(response.data.data);
+        // Find the active trip budget (assuming only one active at a time)
+        const activeBudget = response.data.data.find(budget => budget.isActive) || response.data.data[0];
+        setTripBudget(activeBudget || null);
       }
     } catch (error) {
-      console.error('Error fetching budgets:', error);
+      console.error('Error fetching trip budget:', error);
     } finally {
       setLoading(false);
     }
@@ -37,16 +35,13 @@ const Budget = ({ user, onLogout, darkMode, toggleDarkMode }) => {
     e.preventDefault();
     try {
       const response = await axios.post('/api/budget', {
-        ...formData,
-        amount: parseFloat(formData.amount)
+        totalBudget: parseFloat(formData.totalBudget)
       });
 
       if (response.data.success) {
-        setBudgets([...budgets, response.data.data]);
+        setTripBudget(response.data.data);
         setFormData({
-          category: '',
-          amount: '',
-          month: new Date().toISOString().slice(0, 7)
+          totalBudget: ''
         });
         setShowForm(false);
       }
@@ -63,14 +58,14 @@ const Budget = ({ user, onLogout, darkMode, toggleDarkMode }) => {
     });
   };
 
-  const deleteBudget = async (budgetId) => {
-    if (window.confirm('Are you sure you want to delete this budget?')) {
+  const deleteTripBudget = async (budgetId) => {
+    if (window.confirm('Are you sure you want to delete this trip budget? This will also delete all associated expenses.')) {
       try {
         await axios.delete(`/api/budget/${budgetId}`);
-        setBudgets(budgets.filter(budget => budget._id !== budgetId));
+        setTripBudget(null);
       } catch (error) {
-        console.error('Error deleting budget:', error);
-        alert('Error deleting budget');
+        console.error('Error deleting trip budget:', error);
+        alert('Error deleting trip budget');
       }
     }
   };
@@ -89,8 +84,8 @@ const Budget = ({ user, onLogout, darkMode, toggleDarkMode }) => {
       <div className="page-container">
         <header className="dashboard-header">
           <div className="header-left">
-            <h1>Budget Management</h1>
-            <p className="auth-subtitle">Plan and track your spending categories</p>
+            <h1>Trip Budget Manager</h1>
+            <p className="auth-subtitle">Plan and track your travel expenses</p>
           </div>
           <div className="header-actions">
             <div className="user-info">
@@ -110,159 +105,132 @@ const Budget = ({ user, onLogout, darkMode, toggleDarkMode }) => {
 
         <nav className="dashboard-nav">
           <Link to="/dashboard" className="nav-link">
-            📊 Dashboard
+            📊 Trip Overview
           </Link>
           <Link to="/budget" className="nav-link active">
-            💰 Budget
+            ✈️ Trip Budget
           </Link>
           <Link to="/transactions" className="nav-link">
-            💳 Transactions
+            🏨 Expenses
           </Link>
           <Link to="/ai-recommendations" className="nav-link">
-            🤖 AI Advisor
+            🎯 Travel Tips
           </Link>
+          <button onClick={() => window.history.back()} className="nav-link back-btn">
+            ← Back
+          </button>
         </nav>
 
         <div className="page-header">
           <div>
-            <h1 className="page-title">Your Budgets</h1>
-            <p className="auth-subtitle mb-0">Manage your monthly spending limits</p>
+            <h1 className="page-title">Budget</h1>
+            <p className="auth-subtitle mb-0">Set your total budget and track expenses</p>
           </div>
-          <button 
-            onClick={() => setShowForm(!showForm)} 
+          <button
+            onClick={() => setShowForm(!showForm)}
             className="btn btn-primary"
           >
-            {showForm ? '✕ Cancel' : '+ Add Budget'}
+            {showForm ? '✕ Cancel' : '+ Set Budget'}
           </button>
         </div>
 
         {showForm && (
           <div className="form-section slide-up">
-            <h3>Create New Budget</h3>
+            <h3>Set Your Budget</h3>
             <form onSubmit={handleSubmit} className="budget-form">
-              <div className="form-row">
-                <div className="form-group">
-                  <label className="form-label">Category</label>
-                  <select
-                    name="category"
-                    value={formData.category}
-                    onChange={handleChange}
-                    required
-                    className="form-input"
-                  >
-                    <option value="">Select Category</option>
-                    {categories.map(category => (
-                      <option key={category} value={category}>{category}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Amount ($)</label>
-                  <input
-                    type="number"
-                    name="amount"
-                    value={formData.amount}
-                    onChange={handleChange}
-                    required
-                    min="0"
-                    step="0.01"
-                    className="form-input"
-                    placeholder="Enter budget amount"
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Month</label>
-                  <input
-                    type="month"
-                    name="month"
-                    value={formData.month}
-                    onChange={handleChange}
-                    required
-                    className="form-input"
-                  />
-                </div>
+              <div className="form-group">
+                <label className="form-label">Total Budget ($)</label>
+                <input
+                  type="number"
+                  name="totalBudget"
+                  value={formData.totalBudget}
+                  onChange={handleChange}
+                  required
+                  min="0"
+                  step="0.01"
+                  className="form-input"
+                  placeholder="Enter your total budget"
+                />
               </div>
 
               <button type="submit" className="btn btn-primary">
-                Create Budget
+                Set Budget
               </button>
             </form>
           </div>
         )}
 
         <div className="budget-summary">
-          {budgets.length === 0 ? (
+          {!tripBudget ? (
             <div className="empty-state">
               <div className="empty-icon">💰</div>
-              <h3>No budgets created yet</h3>
-              <p>Start by creating your first budget to track your spending effectively.</p>
-              <button 
-                onClick={() => setShowForm(true)} 
+              <h3>No budget set yet</h3>
+              <p>Set your total budget to start tracking your expenses.</p>
+              <button
+                onClick={() => setShowForm(true)}
                 className="btn btn-primary"
               >
-                Create Your First Budget
+                Set Budget
               </button>
             </div>
           ) : (
-            <div className="cards-grid">
-              {budgets.map((budget) => (
-                <div key={budget._id} className="feature-card slide-up">
-                  <div className="budget-header">
-                    <h3>{budget.category}</h3>
-                    <button 
-                      onClick={() => deleteBudget(budget._id)}
-                      className="delete-btn"
-                      title="Delete budget"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                  
-                  <div className="budget-details">
-                    <div className="budget-amount">
-                      <span className="label">Budgeted:</span>
-                      <span className="value">${budget.amount.toFixed(2)}</span>
-                    </div>
-                    
-                    <div className="budget-spent">
-                      <span className="label">Spent:</span>
-                      <span className="value">${budget.spent.toFixed(2)}</span>
-                    </div>
-                    
-                    <div className="budget-remaining">
-                      <span className="label">Remaining:</span>
-                      <span className={`value ${budget.amount - budget.spent < 0 ? 'expense' : 'income'}`}>
-                        ${(budget.amount - budget.spent).toFixed(2)}
-                      </span>
-                    </div>
-                    
-                    <div className="budget-month">
-                      <span className="label">Month:</span>
-                      <span className="value">{budget.month}</span>
-                    </div>
+            <div className="trip-budget-card">
+              <div className="feature-card slide-up">
+                <div className="budget-header">
+                  <h3>Your Budget</h3>
+                  <button
+                    onClick={() => deleteTripBudget(tripBudget._id)}
+                    className="delete-btn"
+                    title="Delete budget"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="budget-details">
+                  <div className="budget-amount">
+                    <span className="label">Total Budget:</span>
+                    <span className="value">${tripBudget.totalBudget.toFixed(2)}</span>
                   </div>
 
-                  <div className="progress-bar">
-                    <div 
-                      className="progress-fill"
-                      style={{
-                        width: `${Math.min((budget.spent / budget.amount) * 100, 100)}%`,
-                        background: (budget.spent / budget.amount) > 1 ? 
-                          'var(--danger-gradient)' : 
-                          (budget.spent / budget.amount) > 0.8 ? 
-                          'var(--warning-gradient)' : 
-                          'var(--success-gradient)'
-                      }}
-                    ></div>
+                  <div className="budget-spent">
+                    <span className="label">Spent:</span>
+                    <span className="value">${tripBudget.spent.toFixed(2)}</span>
                   </div>
-                  
-                  <div className="progress-text">
-                    {Math.round((budget.spent / budget.amount) * 100)}% used
+
+                  <div className="budget-remaining">
+                    <span className="label">Remaining:</span>
+                    <span className={`value ${tripBudget.totalBudget - tripBudget.spent < 0 ? 'expense' : 'income'}`}>
+                      ${(tripBudget.totalBudget - tripBudget.spent).toFixed(2)}
+                    </span>
+                  </div>
+
+                  <div className="budget-status">
+                    <span className="label">Status:</span>
+                    <span className={`value ${tripBudget.isActive ? 'active' : 'inactive'}`}>
+                      {tripBudget.isActive ? 'Active Trip' : 'Inactive'}
+                    </span>
                   </div>
                 </div>
-              ))}
+
+                <div className="progress-bar">
+                  <div
+                    className="progress-fill"
+                    style={{
+                      width: `${Math.min((tripBudget.spent / tripBudget.totalBudget) * 100, 100)}%`,
+                      background: (tripBudget.spent / tripBudget.totalBudget) > 1 ?
+                        'var(--danger-gradient)' :
+                        (tripBudget.spent / tripBudget.totalBudget) > 0.8 ?
+                        'var(--warning-gradient)' :
+                        'var(--success-gradient)'
+                    }}
+                  ></div>
+                </div>
+
+                <div className="progress-text">
+                  {Math.round((tripBudget.spent / tripBudget.totalBudget) * 100)}% of trip budget used
+                </div>
+              </div>
             </div>
           )}
         </div>
